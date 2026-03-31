@@ -1,0 +1,40 @@
+default_workflow_ref: analyze-logs
+
+workflows:
+  - id: analyze-logs
+    name: "Log Analysis & Incident Pipeline"
+    description: "Collects new log lines, parses and classifies them, detects anomalies, and creates or updates GitHub issues for incidents. Runs every 15 minutes."
+    phases:
+      - collect-logs
+      - parse-and-classify
+      - detect-anomalies:
+          on_verdict:
+            normal:
+              target: null
+            warning:
+              target: report-incidents
+            critical:
+              target: report-incidents
+      - report-incidents
+
+  - id: daily-summary
+    name: "Daily Log Health Summary"
+    description: "Aggregates 24 hours of log metrics into a comprehensive daily health report with trend analysis."
+    phases:
+      - aggregate-daily
+      - write-daily-report
+
+  - id: weekly-digest
+    name: "Weekly Log Digest"
+    description: "Produces weekly trend analysis, incident recap, and flags services needing engineering attention."
+    phases:
+      - collect-weekly
+      - write-weekly-digest:
+          on_verdict:
+            healthy:
+              target: null
+            degraded:
+              target: file-weekly-issues
+            needs-attention:
+              target: file-weekly-issues
+      - file-weekly-issues

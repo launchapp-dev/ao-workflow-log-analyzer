@@ -1,0 +1,35 @@
+{"timestamp":"2026-03-31T07:00:02Z","severity":"info","message":"Auth service started","component":"auth-api","version":"2.4.1"}
+{"timestamp":"2026-03-31T07:00:15Z","severity":"info","message":"JWT signing key loaded from vault","component":"auth-api"}
+{"timestamp":"2026-03-31T07:01:03Z","severity":"info","message":"Login successful","component":"auth-api","user_id":"usr_5001","ip":"192.168.1.1","method":"password"}
+{"timestamp":"2026-03-31T07:01:22Z","severity":"info","message":"Token refresh successful","component":"token-service","user_id":"usr_4892","token_age_seconds":3540}
+{"timestamp":"2026-03-31T07:02:11Z","severity":"warning","message":"Login failed: invalid password","component":"auth-api","user_id":"usr_1234","ip":"192.168.1.50","attempt":1}
+{"timestamp":"2026-03-31T07:02:45Z","severity":"warning","message":"Login failed: invalid password","component":"auth-api","user_id":"usr_1234","ip":"192.168.1.50","attempt":2}
+{"timestamp":"2026-03-31T07:03:01Z","severity":"error","message":"Login failed: account locked after 3 failed attempts","component":"auth-api","user_id":"usr_1234","ip":"192.168.1.50"}
+{"timestamp":"2026-03-31T07:03:30Z","severity":"error","message":"Token validation failed: signature mismatch","component":"token-service","token_prefix":"eyJhbGci","ip":"10.0.1.55"}
+{"timestamp":"2026-03-31T07:03:31Z","severity":"error","message":"Token validation failed: signature mismatch","component":"token-service","token_prefix":"eyJhbGci","ip":"10.0.1.55"}
+{"timestamp":"2026-03-31T07:03:32Z","severity":"error","message":"Token validation failed: signature mismatch","component":"token-service","token_prefix":"eyJhbGci","ip":"10.0.1.55"}
+{"timestamp":"2026-03-31T07:03:33Z","severity":"error","message":"Token validation failed: signature mismatch","component":"token-service","token_prefix":"eyJhbGci","ip":"10.0.1.55"}
+{"timestamp":"2026-03-31T07:03:34Z","severity":"error","message":"Token validation failed: signature mismatch","component":"token-service","token_prefix":"eyJhbGci","ip":"10.0.1.55"}
+{"timestamp":"2026-03-31T07:03:35Z","severity":"critical","message":"Possible JWT key compromise: 5 signature failures from same IP in 5 seconds","component":"security-monitor","ip":"10.0.1.55","count":5}
+{"timestamp":"2026-03-31T07:04:00Z","severity":"info","message":"IP 10.0.1.55 added to blocklist","component":"security-monitor","duration_minutes":60}
+{"timestamp":"2026-03-31T07:04:12Z","severity":"info","message":"Login successful","component":"auth-api","user_id":"usr_9901","ip":"192.168.1.10","method":"oauth2"}
+{"timestamp":"2026-03-31T07:05:00Z","severity":"info","message":"OAuth2 token exchanged successfully","component":"oauth-service","provider":"google","user_id":"usr_9901"}
+{"timestamp":"2026-03-31T07:06:00Z","severity":"info","message":"Session created","component":"session-service","user_id":"usr_5001","session_id":"sess_abc123","ttl_seconds":86400}
+{"timestamp":"2026-03-31T07:07:00Z","severity":"warning","message":"Password reset requested for unverified email: test@example.com","component":"auth-api"}
+{"timestamp":"2026-03-31T07:08:00Z","severity":"info","message":"Login successful","component":"auth-api","user_id":"usr_6712","ip":"192.168.1.22","method":"password"}
+{"timestamp":"2026-03-31T07:09:00Z","severity":"info","message":"Token refresh successful","component":"token-service","user_id":"usr_6712","token_age_seconds":1800}
+{"timestamp":"2026-03-31T07:10:00Z","severity":"error","message":"Authentication backend unreachable: LDAP connection refused to ldap.example.com:389","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:10:01Z","severity":"error","message":"Authentication backend unreachable: LDAP connection refused to ldap.example.com:389","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:10:02Z","severity":"error","message":"Authentication backend unreachable: LDAP connection refused to ldap.example.com:389","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:10:30Z","severity":"critical","message":"LDAP service down: all authentication requests failing for corporate users","component":"ldap-connector","failed_requests":47}
+{"timestamp":"2026-03-31T07:11:00Z","severity":"info","message":"Failing over to local cache for auth","component":"ldap-connector","cache_age_seconds":3600}
+{"timestamp":"2026-03-31T07:12:00Z","severity":"info","message":"Login successful (cached credentials)","component":"auth-api","user_id":"usr_3301","method":"ldap-cache"}
+{"timestamp":"2026-03-31T07:13:00Z","severity":"info","message":"Token refresh successful","component":"token-service","user_id":"usr_3301"}
+{"timestamp":"2026-03-31T07:14:00Z","severity":"warning","message":"Auth cache will expire in 15 minutes — LDAP still unreachable","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:15:00Z","severity":"info","message":"LDAP connection restored: ldap.example.com:389","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:15:01Z","severity":"info","message":"Processing 47 queued auth requests","component":"ldap-connector"}
+{"timestamp":"2026-03-31T07:16:00Z","severity":"info","message":"Login successful","component":"auth-api","user_id":"usr_5001","ip":"192.168.1.1","method":"ldap"}
+{"timestamp":"2026-03-31T07:17:00Z","severity":"info","message":"Daily token cleanup: 1247 expired tokens purged","component":"token-service"}
+{"timestamp":"2026-03-31T07:18:00Z","severity":"info","message":"Login successful","component":"auth-api","user_id":"usr_8821","ip":"192.168.1.33","method":"password"}
+{"timestamp":"2026-03-31T07:19:00Z","severity":"info","message":"Session extended","component":"session-service","user_id":"usr_8821","session_id":"sess_xyz789"}
+{"timestamp":"2026-03-31T07:20:00Z","severity":"info","message":"Auth service metrics: logins_ok=18, logins_failed=3, token_refreshes=12, sessions=45","component":"metrics"}

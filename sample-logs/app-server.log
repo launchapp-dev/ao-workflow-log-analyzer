@@ -1,0 +1,27 @@
+{"ts":"2026-03-31T07:00:01Z","level":"info","msg":"Server started on port 8080","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:00:15Z","level":"info","msg":"Database connection pool initialized (size=20)","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:01:03Z","level":"info","msg":"GET /api/users 200 45ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:01:07Z","level":"info","msg":"GET /api/products 200 32ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:02:11Z","level":"warning","msg":"Slow query detected: SELECT * FROM orders took 892ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:03:44Z","level":"error","msg":"Database connection timeout after 5000ms: pool exhausted","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:03:45Z","level":"error","msg":"Database connection timeout after 5000ms: pool exhausted","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:03:46Z","level":"error","msg":"Database connection timeout after 5000ms: pool exhausted","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:03:47Z","level":"error","msg":"Failed to process request GET /api/orders: upstream database unavailable","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:03:48Z","level":"error","msg":"Failed to process request POST /api/checkout: upstream database unavailable","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:04:00Z","level":"info","msg":"GET /healthcheck 200 2ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:05:12Z","level":"info","msg":"GET /api/users 200 41ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:06:31Z","level":"warning","msg":"Memory usage at 78% of heap limit (1024MB)","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:07:02Z","level":"error","msg":"Unhandled exception in request handler: TypeError: Cannot read property 'id' of undefined\n  at UserController.getProfile (/app/controllers/user.js:42)\n  at Layer.handle (/app/node_modules/express/lib/router/layer.js:95)","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:08:00Z","level":"info","msg":"GET /healthcheck 200 1ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:09:45Z","level":"info","msg":"GET /api/products 200 28ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:10:22Z","level":"info","msg":"POST /api/users 201 67ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:11:00Z","level":"info","msg":"GET /healthcheck 200 1ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:12:05Z","level":"warning","msg":"Rate limit approaching for client 192.168.1.100 (950/1000 requests)","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:13:01Z","level":"error","msg":"Rate limit exceeded for client 192.168.1.100: 429 Too Many Requests","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:14:00Z","level":"info","msg":"GET /healthcheck 200 1ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:15:33Z","level":"info","msg":"Cache miss for key user:profile:5001, fetching from DB","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:16:00Z","level":"info","msg":"GET /api/users 200 89ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:17:00Z","level":"info","msg":"GET /healthcheck 200 2ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:18:44Z","level":"info","msg":"Background job completed: send-digests (processed 1247 users in 2.3s)","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:19:15Z","level":"warning","msg":"Slow query detected: JOIN on users+orders+products took 1243ms","service":"app-server","pid":1234}
+{"ts":"2026-03-31T07:20:00Z","level":"info","msg":"GET /healthcheck 200 1ms","service":"app-server","pid":1234}

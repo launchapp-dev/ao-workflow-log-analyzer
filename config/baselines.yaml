@@ -1,0 +1,24 @@
+# Initial baseline values — these are overridden by learned baselines in memory MCP
+# Provide reasonable defaults for the first few runs before enough history exists
+defaults:
+  lines_per_interval: 500              # Expected log lines per 15-min interval
+  error_rate_pct: 2.0                  # Expected ~2% of lines are errors
+  warning_rate_pct: 5.0                # Expected ~5% of lines are warnings
+
+per_service:
+  app-server:
+    lines_per_interval: 1000
+    error_rate_pct: 1.5
+    warning_rate_pct: 4.0
+  nginx:
+    lines_per_interval: 5000
+    error_rate_pct: 0.5
+    warning_rate_pct: 2.0
+  auth:
+    lines_per_interval: 300
+    error_rate_pct: 3.0
+    warning_rate_pct: 6.0
+  system:
+    lines_per_interval: 200
+    error_rate_pct: 1.0
+    warning_rate_pct: 3.0

@@ -1,0 +1,40 @@
+Mar 31 07:00:01 prod-server-01 systemd[1]: Started log-analyzer daemon.
+Mar 31 07:00:05 prod-server-01 kernel: [12345.678] EXT4-fs (sda1): mounted filesystem with ordered data mode.
+Mar 31 07:00:12 prod-server-01 sshd[2341]: Accepted publickey for deploy from 10.0.0.1 port 54321
+Mar 31 07:01:00 prod-server-01 CRON[2500]: (root) CMD (/usr/local/bin/backup-db.sh)
+Mar 31 07:01:45 prod-server-01 dockerd[987]: time="2026-03-31T07:01:45Z" level=info msg="Container started" container=app-server-1
+Mar 31 07:02:00 prod-server-01 kernel: [12411.234] possible SYN flooding on port 443. Sending cookies.
+Mar 31 07:02:15 prod-server-01 postfix/smtp[3100]: connect to mail.example.com[192.168.10.1]:25: Connection refused
+Mar 31 07:02:16 prod-server-01 postfix/smtp[3100]: connect to mail.example.com[192.168.10.1]:25: Connection refused
+Mar 31 07:02:17 prod-server-01 postfix/smtp[3100]: connect to mail.example.com[192.168.10.1]:25: Connection refused
+Mar 31 07:03:00 prod-server-01 CRON[2600]: (postgres) CMD (/usr/local/bin/vacuum-db.sh)
+Mar 31 07:03:31 prod-server-01 kernel: [12500.111] Out of memory: Kill process 9812 (java) score 892 or sacrifice child
+Mar 31 07:03:32 prod-server-01 kernel: [12500.234] Killed process 9812 (java) total-vm:4096000kB, anon-rss:3145728kB, file-rss:0kB
+Mar 31 07:03:33 prod-server-01 systemd[1]: app-worker.service: Main process exited, code=killed, status=9/KILL
+Mar 31 07:03:34 prod-server-01 systemd[1]: app-worker.service: Failed with result 'signal'.
+Mar 31 07:04:00 prod-server-01 systemd[1]: app-worker.service: Scheduled restart job, restart counter is at 1.
+Mar 31 07:04:01 prod-server-01 systemd[1]: app-worker.service: Started app-worker service.
+Mar 31 07:05:00 prod-server-01 sshd[2341]: Received disconnect from 10.0.0.1 port 54321
+Mar 31 07:06:00 prod-server-01 CRON[2700]: (root) CMD (/usr/local/bin/rotate-logs.sh)
+Mar 31 07:07:00 prod-server-01 logrotate[2701]: rotating log /var/log/app/app.log, log->rotateCount is 7
+Mar 31 07:08:00 prod-server-01 ntpd[456]: synchronized to 216.239.35.0, stratum 1
+Mar 31 07:09:00 prod-server-01 CRON[2800]: (root) CMD (/usr/local/bin/check-disk.sh)
+Mar 31 07:09:01 prod-server-01 check-disk[2801]: WARNING: /var/log is at 87% capacity (threshold: 80%)
+Mar 31 07:09:02 prod-server-01 check-disk[2801]: WARNING: /data is at 92% capacity — disk space critical
+Mar 31 07:10:00 prod-server-01 kernel: [12700.888] TCP: too many orphaned sockets
+Mar 31 07:11:00 prod-server-01 sshd[3000]: Failed password for invalid user admin from 203.0.113.1 port 22
+Mar 31 07:11:01 prod-server-01 sshd[3001]: Failed password for invalid user admin from 203.0.113.1 port 22
+Mar 31 07:11:02 prod-server-01 sshd[3002]: Failed password for invalid user root from 203.0.113.1 port 22
+Mar 31 07:11:03 prod-server-01 sshd[3003]: Failed password for invalid user root from 203.0.113.1 port 22
+Mar 31 07:11:04 prod-server-01 sshd[3004]: Failed password for root from 203.0.113.2 port 22
+Mar 31 07:11:05 prod-server-01 sshd[3005]: Too many authentication failures for root from 203.0.113.1: 6 failures
+Mar 31 07:12:00 prod-server-01 kernel: [12812.001] nf_conntrack: table full, dropping packet
+Mar 31 07:13:00 prod-server-01 CRON[2900]: (root) CMD (/usr/local/bin/send-metrics.sh)
+Mar 31 07:14:00 prod-server-01 rsyslogd: -- MARK --
+Mar 31 07:15:00 prod-server-01 dockerd[987]: time="2026-03-31T07:15:00Z" level=info msg="Container health check passed" container=app-server-1
+Mar 31 07:16:00 prod-server-01 CRON[3100]: (postgres) CMD (/usr/local/bin/backup-wal.sh)
+Mar 31 07:17:00 prod-server-01 kernel: [12917.234] EXT4-fs warning (device sda1): ext4_end_bio:213: I/O error
+Mar 31 07:17:01 prod-server-01 kernel: [12917.456] Buffer I/O error on dev sda1, logical block 7654321, async page read
+Mar 31 07:18:00 prod-server-01 smartd[789]: Device: /dev/sda, 1 Currently unreadable (pending) sectors
+Mar 31 07:19:00 prod-server-01 CRON[3200]: (root) CMD (/usr/local/bin/rotate-logs.sh)
+Mar 31 07:20:00 prod-server-01 systemd[1]: Stopping app-server.service - Application Server...

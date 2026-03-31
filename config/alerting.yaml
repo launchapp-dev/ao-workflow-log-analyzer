@@ -1,0 +1,25 @@
+github:
+  repo: "your-org/log-incidents"
+  labels_prefix: "log-alert"
+
+thresholds:
+  warning:
+    error_rate_multiplier: 2.0          # >2x baseline error rate
+    volume_multiplier: 3.0              # >3x baseline volume
+    new_pattern_count: 3                # 3+ new error patterns in one interval
+  critical:
+    error_rate_multiplier: 5.0          # >5x baseline error rate
+    consecutive_error_intervals: 3      # 3 consecutive intervals with elevated errors
+    volume_silence_multiplier: 0.1      # <10% of baseline volume (service may be down)
+
+suppression:
+  ignore_patterns:                      # Regex patterns to ignore
+    - "health.?check"
+    - "favicon\\.ico"
+    - "robots\\.txt"
+    - "GET /ping"
+  cooldown_minutes: 30                  # Don't re-alert for same service within 30 min
+
+incident_rules:
+  create_after_consecutive_warnings: 2
+  auto_resolve_after_normal_intervals: 4

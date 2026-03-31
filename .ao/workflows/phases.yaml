@@ -1,0 +1,231 @@
+phases:
+  # === analyze-logs workflow phases ===
+
+  collect-logs:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/collect-logs.sh"]
+      cwd_mode: project_root
+      timeout_secs: 60
+
+  parse-and-classify:
+    mode: agent
+    agent: log-parser
+    directive: |
+      Read the latest collection file from data/collections/ (the one with the most recent timestamp in the filename).
+
+      For each source entry in the collection:
+      1. Parse the format field to determine parsing strategy (json, nginx, syslog, plain)
+      2. For JSON format: use the field mapping from config/log-sources.yaml for that source name
+      3. Normalize all sample_errors entries into canonical form: {timestamp, level, service, message, metadata{}}
+      4. Classify each entry's severity: critical, error, warning, info
+      5. Extract patterns: HTTP status codes, stack trace first frames, latency values (ms), error codes
+      6. Fingerprint each error message (first 100 chars, lowercased, stripped of timestamps/IDs)
+      7. Group by fingerprint to get unique error patterns and their counts
+
+      Write two output files using filesystem MCP:
+      - data/parsed/{timestamp}.json: array of normalized log entries
+      - data/metrics/{timestamp}.json: per-source metrics summary
+
+      Use the same timestamp for both files (current UTC: YYYY-MM-DDTHH-MM-SS).
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  detect-anomalies:
+    mode: agent
+    agent: anomaly-detector
+    directive: |
+      Analyze the latest parsed log data for anomalies across all configured services.
+
+      Steps:
+      1. Find the latest file in data/metrics/ (sort by filename, take last)
+      2. Find the latest file in data/parsed/ (sort by filename, take last)
+      3. List all files in data/metrics/ — load the 24 most recent for historical context
+      4. Query memory MCP for baseline EMAs: search for entities matching "baseline:*"
+         If none found, load config/baselines.yaml and use per_service or defaults values
+
+      Apply detection rules per service:
+      - Error spike: compare current error_rate_pct to baseline EMA
+        - warning if > 2x baseline, critical if > 5x baseline
+      - Volume anomaly: compare total_lines to baseline lines_per_interval EMA
+        - warning if > 3x or < 0.3x baseline
+      - New error pattern: check top_patterns against last 24h historical patterns — flag any not seen before
+      - Cross-service correlation: if 3+ services show elevated errors simultaneously, flag as cross_service anomaly
+
+      Use sequential-thinking MCP for any cross-service correlation analysis to reason through:
+      - Which service failing first suggests a root cause?
+      - Is this a cascade pattern (upstream -> downstream)?
+      - Are the error types consistent with a single shared dependency failing?
+
+      After detection:
+      - Update memory MCP with new baseline EMAs (alpha=0.1: new_ema = alpha*current + (1-alpha)*old_ema)
+      - Write data/anomalies/{timestamp}.json with all detected anomalies
+
+      Apply suppression from config/alerting.yaml — skip errors matching ignore_patterns.
+
+      Output format for data/anomalies/{timestamp}.json:
+      {
+        "timestamp": "2026-03-31T12:00:00Z",
+        "anomalies": [
+          {"type": "error_spike", "service": "auth", "severity": "critical",
+           "description": "Error rate 6.2x baseline", "sample_entries": [...]}
+        ]
+      }
+
+      Then emit decision contract as final line:
+      {"verdict": "normal", "anomalies": [], "reasoning": "All services within normal bounds"}
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, anomalies, reasoning]
+    output_contract:
+      path: "data/anomalies"
+      format: json
+
+  report-incidents:
+    mode: agent
+    agent: incident-reporter
+    directive: |
+      Process detected anomalies and manage the incident lifecycle on GitHub.
+
+      Steps:
+      1. Read the latest file from data/anomalies/ to get current anomalies
+      2. Read data/incidents/active.json — if file doesn't exist, treat as empty object {}
+      3. Read config/alerting.yaml for: github.repo and suppression.cooldown_minutes
+
+      For each anomaly in the anomalies list:
+      a) Build a key: "{service}:{type}" (e.g., "auth:error_spike")
+      b) Check if key exists in active.json
+         - If NOT exists: create new GitHub issue via gh-cli-mcp
+           * Use gh_create_issue or equivalent tool
+           * Repo: from config/alerting.yaml github.repo
+           * Title: "[LOG ALERT] {severity.upper()}: {service} — {anomaly_type}"
+           * Labels: ["log-alert", "severity:{severity}", "service:{service}"]
+           * Body: structured markdown with service, timestamp, anomaly description, sample log lines, baselines, recommended action
+           * Add to active.json with {issue_number, opened_at, last_updated}
+         - If EXISTS: check if last_updated is within cooldown_minutes
+           * If outside cooldown: add comment to issue with updated metrics
+           * If within cooldown: skip
+
+      For services in active.json NOT in current anomalies list:
+      - The incident has resolved
+      - Add resolution comment to the GitHub issue
+      - Close the issue
+      - Move entry to data/incidents/history.json with resolved_at timestamp
+
+      Write updated data/incidents/active.json.
+      Append new/updated/resolved incidents to data/incidents/history.json.
+
+      Be specific in GitHub issue bodies — include actual numbers from the anomaly data.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  # === daily-summary workflow phases ===
+
+  aggregate-daily:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/aggregate-daily.sh"]
+      cwd_mode: project_root
+      timeout_secs: 120
+
+  write-daily-report:
+    mode: agent
+    agent: summary-writer
+    directive: |
+      Generate today's daily log health report.
+
+      Steps:
+      1. Determine today's date (UTC): YYYY-MM-DD format
+      2. Read data/summaries/daily/{today}.json — the aggregated daily metrics
+         If file doesn't exist, read data/summaries/daily/ and take the latest file
+      3. Read data/incidents/active.json for currently open incidents
+      4. Read data/incidents/history.json — filter for incidents opened or closed in last 24h
+      5. Read daily summaries for the past 7 days from data/summaries/daily/ for trend data
+
+      Determine overall health:
+      - HEALTHY: no critical anomalies, no active incidents, all services within 2x baseline
+      - DEGRADED: 1-2 warning anomalies or 1 active incident, some services elevated
+      - CRITICAL: any critical anomaly, 2+ active incidents, any service > 5x baseline
+
+      Write output/daily/{today}.md with full health report.
+      Write output/dashboard.md as the condensed live dashboard (updated every day).
+
+      For the dashboard, include:
+      - Last updated timestamp
+      - Overall status badge (HEALTHY / DEGRADED / CRITICAL)
+      - Service health table (one row per service)
+      - Active incidents count
+      - Most recent anomaly (if any)
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  # === weekly-digest workflow phases ===
+
+  collect-weekly:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/collect-weekly.sh"]
+      cwd_mode: project_root
+      timeout_secs: 120
+
+  write-weekly-digest:
+    mode: agent
+    agent: summary-writer
+    directive: |
+      Generate this week's weekly log digest report.
+
+      Steps:
+      1. Determine this week's start date (Monday, UTC)
+      2. Read data/summaries/weekly/{date}.json — the aggregated weekly metrics
+         If file doesn't exist, read data/summaries/weekly/ and take the latest file
+      3. Read data/incidents/history.json — filter for incidents from this week
+      4. Read data/incidents/active.json for currently open incidents
+      5. Find previous week's summary in data/summaries/weekly/ for week-over-week comparison
+
+      Determine verdict:
+      - healthy: all services within normal range, no recurring incidents, MTTR < 2 hours
+      - degraded: 1-2 services with elevated error rates, some incidents, MTTR 2-8 hours
+      - needs-attention: any service with sustained elevation, 3+ incidents, recurring patterns, MTTR > 8 hours
+
+      Write output/weekly/{start-date}.md with full weekly digest.
+
+      Emit decision contract as final line of response:
+      {"verdict": "healthy|degraded|needs-attention", "services_flagged": [...], "total_incidents": N, "reasoning": "..."}
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, services_flagged, total_incidents, reasoning]
+
+  file-weekly-issues:
+    mode: agent
+    agent: incident-reporter
+    directive: |
+      Create a GitHub issue summarizing weekly log health concerns.
+
+      Read the latest file from output/weekly/ to understand which services need attention.
+      Read data/summaries/weekly/ for the specific metrics.
+
+      Create ONE GitHub issue (not per-service) summarizing the weekly health concerns:
+      - Title: "[WEEKLY DIGEST] Log Health Report — Week of {date}: {verdict.upper()}"
+      - Labels: ["weekly-digest", "log-health", "priority:{critical|high|medium}"]
+      - Body:
+        * ## Weekly Log Health Summary
+        * **Period**: {start_date} to {end_date}
+        * **Overall Status**: {verdict}
+        * **Services Needing Attention**: bulleted list with specific issues
+        * **Incident Summary**: count, MTTR, most affected service
+        * **Recommended Actions**: numbered list of specific investigation steps
+        * **Full Report**: link to output/weekly/{date}.md
+
+      Map verdict to priority label: needs-attention -> critical, degraded -> high, healthy -> medium.
+    capabilities:
+      mutates_state: true

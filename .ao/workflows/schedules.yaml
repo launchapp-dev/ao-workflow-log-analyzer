@@ -1,0 +1,15 @@
+schedules:
+  - id: analyze-logs-loop
+    cron: "*/15 * * * *"
+    workflow_ref: analyze-logs
+    enabled: true
+
+  - id: daily-log-summary
+    cron: "0 8 * * *"
+    workflow_ref: daily-summary
+    enabled: true
+
+  - id: weekly-log-digest
+    cron: "0 9 * * 1"
+    workflow_ref: weekly-digest
+    enabled: true

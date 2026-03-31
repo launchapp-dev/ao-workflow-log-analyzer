@@ -1,0 +1,34 @@
+sources:
+  - name: app-server
+    path: "sample-logs/app-server.log"
+    format: json                        # json | syslog | plain | nginx
+    service: app-server
+    tags: [critical, backend]
+    fields:                             # For JSON logs: field mapping
+      timestamp: "ts"
+      level: "level"
+      message: "msg"
+      service: "service"
+
+  - name: nginx-access
+    path: "sample-logs/nginx-access.log"
+    format: nginx
+    service: nginx
+    tags: [standard, proxy]
+
+  - name: system-logs
+    path: "sample-logs/syslog.log"
+    format: syslog
+    service: system
+    tags: [standard, infra]
+
+  - name: auth-service
+    path: "sample-logs/auth-service.jsonl"
+    format: json
+    service: auth
+    tags: [critical, auth]
+    fields:
+      timestamp: "timestamp"
+      level: "severity"
+      message: "message"
+      service: "component"
